@@ -3,8 +3,8 @@ package frc.robot.path_generation;
 // Position Vector
 public class PVector {
 
-    private double x;
-    private double y;
+    public double x;
+    public double y;
     
     public static final PVector kOrigin = new PVector(0, 0);
     private static final double kEps = 0.00001; // Tune
