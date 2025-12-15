@@ -1,0 +1,47 @@
+package frc.robot.path_generation;
+
+// Position Vector
+public class PVector {
+
+    private double x;
+    private double y;
+    
+    public static final PVector kOrigin = new PVector(0, 0);
+    private static final double kEps = 0.00001; // Tune
+
+    public PVector(double x, double y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    public void scalar(double scalar) {
+        this.x *= scalar;
+        this.y *= scalar;
+    }
+
+    public boolean equals(PVector other) {
+        return this.x - other.x < kEps &&
+            this.y - other.y < kEps;
+    }
+
+    public PVector minus(PVector other) {
+        return new PVector(this.x - other.x, this.y - other.y);
+    }
+    
+    public double distanceTo(PVector other) {
+        return Math.sqrt(Math.pow(this.x - other.x,2) + Math.pow(this.y - other.y,2));
+    }
+
+    public PVector norm() {
+        double norm = this.distanceTo(kOrigin);
+        return norm < kEps ? new PVector(x/norm, y/norm) : kOrigin;
+    }
+
+    public double dot(PVector other) {
+        return this.x * other.x + this.y * other.y;
+    }
+
+    public double normDot(PVector other) {
+        return this.norm().dot(other.norm());
+    }
+}
