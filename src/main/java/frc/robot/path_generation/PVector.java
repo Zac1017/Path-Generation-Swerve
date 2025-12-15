@@ -20,8 +20,8 @@ public class PVector {
     }
 
     public boolean equals(PVector other) {
-        return this.x - other.x < kEps &&
-            this.y - other.y < kEps;
+        return Math.abs(this.x - other.x) < kEps &&
+            Math.abs(this.y - other.y) < kEps;
     }
 
     public PVector minus(PVector other) {
