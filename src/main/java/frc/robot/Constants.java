@@ -84,6 +84,7 @@ public final class Constants {
 			IDs.kBackRightDrive,
 			140.425782);
 		public static final double kRobotWidth = 0;
+		public static final double kBumperWidth = 0;
         public static final double kSafePathingTolerance = 0;
         public static final double kValidPositionTolerance = 0;
         public static final double kValidHeadingTolerance = 0;
@@ -112,6 +113,31 @@ public final class Constants {
 
 	public static class PathGeneration {
 		public static final double kSafePathTolerance = 0.2; // m
+        public static final double kAdjustRate = 0.01;
+        public static final double kCurvaturePointRemovalRadius = 0; // m
+		public static final double kRetryPathingDelay = 0.2;
+	}
+
+	public static class Pathing {
+
+		public static final double kMinMoveDistance = 0.001;
+
+		// TODO: Tune me!
+		public static class TranslationConstants {
+			public static final double kP = 0;
+			public static final double kI = 0;
+			public static final double kD = 0;
+
+			public static final double iZone = 0;
+		}
+
+		public static class RotationConstants {
+			public static final double kP = 0;
+			public static final double kI = 0;
+			public static final double kD = 0;
+			
+			public static final double iZone = 0;
+		}
 	}
 
 	public static class PIDConstants {
