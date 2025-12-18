@@ -1,5 +1,7 @@
 package frc.robot.path_generation;
 
+import edu.wpi.first.math.geometry.Pose2d;
+
 // Position Vector
 public class PVector {
 
@@ -14,9 +16,11 @@ public class PVector {
         this.y = y;
     }
 
-    public void scalar(double scalar) {
-        this.x *= scalar;
-        this.y *= scalar;
+    public PVector scalar(double scalar) {
+        return new PVector(
+            this.x *= scalar,
+            this.y *= scalar
+        );
     }
 
     public boolean equals(PVector other) {
@@ -24,10 +28,14 @@ public class PVector {
             Math.abs(this.y - other.y) < kEps;
     }
 
+    public PVector add(PVector other) {
+        return new PVector(this.x + other.x, this.y + other.y);
+    }
+
     public PVector minus(PVector other) {
         return new PVector(this.x - other.x, this.y - other.y);
     }
-    
+
     public double distanceTo(PVector other) {
         return Math.sqrt(Math.pow(this.x - other.x,2) + Math.pow(this.y - other.y,2));
     }
@@ -43,5 +51,12 @@ public class PVector {
 
     public double normDot(PVector other) {
         return this.norm().dot(other.norm());
+    }
+
+    public static PVector poseToPVector(Pose2d estimatedPose) {
+        return new PVector(
+            estimatedPose.getX(),
+            estimatedPose.getY()
+        );
     }
 }
