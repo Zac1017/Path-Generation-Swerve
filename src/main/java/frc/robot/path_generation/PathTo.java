@@ -4,8 +4,12 @@ import java.util.ArrayList;
 
 import edu.wpi.first.math.Pair;
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
+import edu.wpi.first.math.trajectory.TrapezoidProfile.State;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.Constants;
@@ -13,22 +17,6 @@ import frc.robot.subsystems.drive.SwerveDrive;
 
 public class PathTo extends Command {
 
-    public static enum PathingProfile {
-
-        SHORT_ADJUSTMENT(0,0,0),
-        LONG_RANGE(0,0,0);
-
-        double kP;
-        double kI;
-        double kD;
-
-        PathingProfile(double kP, double kI, double kD) {
-            this.kP = kP;
-            this.kI = kI;
-            this.kD = kD;
-        }
-    }
-    
     private SwerveDrive swerveDrive;
     private Pair<ArrayList<PathPoint>,Boolean> path;
 
@@ -39,42 +27,43 @@ public class PathTo extends Command {
 
     private Timer elapsedTimer;
     private double lastRetryTimestamp;
-    private double Latency;
+    private double lastUpdateTimestamp;
 
     private double pathProgress;
     private boolean followPath;
     
+    private Pose2d theoreticalPose;
+    private Pose2d targetPose;
     private double targetVelocity;
-    private PVector targetPosition;
-    private PVector initialPosition;
-
-    private PIDController xVelController;
-    private PIDController yVelController;
-    private PIDController thetaController;
+    private PVector exitVelocity;
+    
+    private TrapezoidProfile speedProfile;
+    private TrapezoidProfile thetaMotionProfile;
 
     // TODO: Implement collision detection in execute with acceleration from gyro
 
-    public PathTo(PVector targetPosition, SwerveDrive swerve) {
-        this(PVector.poseToPVector(swerve.getEstimatedPose()), targetPosition, false, false, PathingProfile.LONG_RANGE, swerve);
+    public PathTo(Pose2d targetPose, SwerveDrive swerve) {
+        this(swerve.getEstimatedPose(), targetPose, false, false, new PVector(0, 0), swerve);
     }
 
-    public PathTo(PVector targetPosition, PathingProfile profile, SwerveDrive swerve) {
-        this(PVector.poseToPVector(swerve.getEstimatedPose()), targetPosition, false, false, PathingProfile.LONG_RANGE, swerve);
+    public PathTo(Pose2d targetPose, PVector exitVelocity, SwerveDrive swerve) {
+        this(swerve.getEstimatedPose(), targetPose, false, false, exitVelocity, swerve);
     }
 
-    public PathTo(PVector initialPosition, PVector targetPosition, boolean forceValid, boolean finishOnceDone, PathingProfile pathingProfile, SwerveDrive swerve) {
-        this.initialPosition = initialPosition;
-        this.targetPosition = targetPosition;
+    public PathTo(Pose2d initialPose, Pose2d targetPose, boolean forceValid, boolean finishOnceDone, PVector exitVelocity, SwerveDrive swerve) {
+        this.theoreticalPose = initialPose;
+        this.targetPose = targetPose;
         this.pathIsValid = false;
         this.forceValid = forceValid;
         this.followPath = true;
         this.finishOnceDone = finishOnceDone;
         this.isFinished = false;
         this.elapsedTimer = new Timer();
+        this.exitVelocity = exitVelocity;
 
-        xVelController = new PIDController(pathingProfile.kP, pathingProfile.kI, pathingProfile.kD);
-        yVelController = new PIDController(pathingProfile.kP, pathingProfile.kI, pathingProfile.kD);
-        thetaController = new PIDController(Constants.Pathing.RotationConstants.kP, Constants.Pathing.RotationConstants.kI, Constants.Pathing.RotationConstants.kD);
+        this.targetVelocity = Constants.Chassis.kMaxSpeed * 0.2; // Max Speed Wanted to reach, make clamp of distanceTo start/finish
+
+        thetaMotionProfile = new TrapezoidProfile(new Constraints(targetVelocity, 1.0)); // TODO: find acceleration
     }
 
     @Override
@@ -102,6 +91,13 @@ public class PathTo extends Command {
             return;
         }
 
+        // calculate latency
+        if (pathProgress != 0.0d) { // no latency on first pass
+            pathProgress += elapsedTimer.get() - lastUpdateTimestamp;
+            lastUpdateTimestamp = elapsedTimer.get(); 
+        }
+
+        // calculate predictive secant step along spline path through path points 
         double dt = findStepForLength(pathProgress, Constants.Chassis.kMaxSpeed * 0.02, 0,1);
         PVector currentPosition = catmullRomSpline(pathProgress);
         PVector targetPos = catmullRomSpline(pathProgress + dt);
@@ -111,11 +107,13 @@ public class PathTo extends Command {
         
         swerveDrive.drive(
             new Translation2d(deltaV.x, deltaV.y),
-            0.0, // TODO: change to rotation controller
+            thetaMotionProfile.calculate(
+                elapsedTimer.get(),
+                new State(0,0), 
+                new State(targetPose.getRotation().getRadians(),0.0d)
+            ).velocity,
             true, 
-            true);
-        
-        Latency = elapsedTimer.get();
+            false);
     }
 
     private PVector catmullRomPoint(double t, PVector p0, PVector p1, PVector p2, PVector p3) {
@@ -157,7 +155,6 @@ public class PathTo extends Command {
 
     
     private double findStepForLength(double t, double targetLength, double minStep, double maxStep) {
-
         double GOLDEN_RATIO_COMP = 0.38196601125;
 
         double currentStep = minStep + GOLDEN_RATIO_COMP * (maxStep - minStep);
