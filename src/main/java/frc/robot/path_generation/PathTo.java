@@ -64,6 +64,7 @@ public class PathTo extends Command {
         this.targetVelocity = Constants.Chassis.kMaxSpeed * 0.2; // Max Speed Wanted to reach, make clamp of distanceTo start/finish
 
         thetaMotionProfile = new TrapezoidProfile(new Constraints(targetVelocity, 1.0)); // TODO: find acceleration
+        addRequirements(swerve);
     }
 
     @Override
