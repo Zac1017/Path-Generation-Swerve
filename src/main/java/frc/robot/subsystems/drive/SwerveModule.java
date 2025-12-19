@@ -55,7 +55,7 @@ public class SwerveModule {
 		steerMotorConfig.ClosedLoopGeneral.ContinuousWrap = true;
 		steerMotorConfig.Feedback.FeedbackRemoteSensorID = configs.steerEncoderId();
 		steerMotorConfig.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
-		steerMotorConfig.Feedback.RotorToSensorRatio = Constants.Chassis.MK4I.kAngleGearRatio;
+		steerMotorConfig.Feedback.RotorToSensorRatio = Constants.Chassis.MK5.kAngleGearRatio;
 		// The absolute encoder and mechanism are one-to-one, as the absolute
 		// encoder is on the output shaft. However, the internal encoder and the
 		// absoltue encoder do have a ratio equal to the steer gear ratio.
@@ -114,12 +114,12 @@ public class SwerveModule {
 
 		// Accounts for coupling; rotation of the angle motor causing the actual drive
 		// wheel to rotate slightly.
-		double drivePosition = driveRot - steerRot * Constants.Chassis.MK4I.kCouplingRatio;
+		double drivePosition = driveRot - steerRot * Constants.Chassis.MK5.kCouplingRatio;
 		return new SwerveModulePosition(
 				Conversions.falconToMeters(
 						drivePosition,
-						Constants.Chassis.MK4I.kWheelCircumference,
-						Constants.Chassis.MK4I.kDriveGearRatio),
+						Constants.Chassis.MK5.kWheelCircumference,
+						Constants.Chassis.MK5.kDriveGearRatio),
 				Rotation2d.fromRotations(steerRot));
 	}
 
@@ -130,8 +130,8 @@ public class SwerveModule {
 		return new SwerveModuleState(
 				Conversions.falconToMPS(
 						driveMotor.getVelocity().getValueAsDouble(),
-						Constants.Chassis.MK4I.kWheelCircumference,
-						Constants.Chassis.MK4I.kDriveGearRatio),
+						Constants.Chassis.MK5.kWheelCircumference,
+						Constants.Chassis.MK5.kDriveGearRatio),
 				getAngle());
 	}
 
@@ -164,13 +164,13 @@ public class SwerveModule {
 		// Constants.MK4I.kCouplingRatio;
 
 		double targetVelocity = Conversions.MPSToFalcon(desiredState.speedMetersPerSecond,
-				Constants.Chassis.MK4I.kWheelCircumference, Constants.Chassis.MK4I.kDriveGearRatio) * cosineScalar;
+				Constants.Chassis.MK5.kWheelCircumference, Constants.Chassis.MK5.kDriveGearRatio) * cosineScalar;
 
 		if (closedLoop) {
 			driveMotor.setControl(closedLoopDriveRequest.withVelocity(targetVelocity));
 		} else {
-			double voltage = Conversions.falconToMPS(targetVelocity, Constants.Chassis.MK4I.kWheelCircumference,
-			Constants.Chassis.MK4I.kDriveGearRatio) / Constants.Chassis.kMaxSpeed * 12.0;
+			double voltage = Conversions.falconToMPS(targetVelocity, Constants.Chassis.MK5.kWheelCircumference,
+			Constants.Chassis.MK5.kDriveGearRatio) / Constants.Chassis.kMaxSpeed * 12.0;
 			driveMotor.setControl(openLoopDriveRequest.withOutput(voltage));
 		}
 	}
@@ -180,7 +180,7 @@ public class SwerveModule {
 	}
 
 	public void simPeriodic() {
-		double error = (lastSet.angle.getRotations() - simulated.angle.getRotations()) / Constants.Chassis.MK4I.kAngleGearRatio;
+		double error = (lastSet.angle.getRotations() - simulated.angle.getRotations()) / Constants.Chassis.MK5.kAngleGearRatio;
 		double rotationsPerSecond = Constants.Chassis.kKrakenFreeSpeedRPS * error * Constants.PIDConstants.Drive.kSteerAngleP / 12.0;
 
 		simulated.angle = Rotation2d.fromRotations(simulated.angle.getRotations() + rotationsPerSecond * 0.02);

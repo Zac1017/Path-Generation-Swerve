@@ -25,14 +25,14 @@ public final class Constants {
 		public static final double kOffsetToSwerveModule = 0.395;
 		public static final double kKrakenFreeSpeedRPM = 6000.0d;
 		public static final double kKrakenFreeSpeedRPS = kKrakenFreeSpeedRPM / 60.0d;
-		public static final double kMaxSpeed = Conversions.falconToMPS(kKrakenFreeSpeedRPS, MK4I.kWheelCircumference,
-			MK4I.kDriveGearRatio); // allegedly 4.7244
+		public static final double kMaxSpeed = Conversions.falconToMPS(kKrakenFreeSpeedRPS, MK5.kWheelCircumference,
+			MK5.kDriveGearRatio); // test8t
 		
-		public static class MK4I { // MK4i L2
+		public static class MK5 { // R2 config
 			public static final double kWheelRadius = Units.inchesToMeters(2.0);
 			public static final double kWheelCircumference = 2 * kWheelRadius * Math.PI; // 0.3192 meters
-			public static final double kDriveGearRatio = 6.75 / 1;
-			public static final double kAngleGearRatio = 150.0d / 7.0d;
+			public static final double kDriveGearRatio = 6.03 / 1;
+			public static final double kAngleGearRatio = 287.0d / 11.0d;
 			public static final double kCouplingRatio = 25.0d / 7.0d;
 			public static final double wheelCOF = 1.0; // default placeholder value
 		}
@@ -85,7 +85,7 @@ public final class Constants {
 			140.425782);
 		public static final double kRobotWidth = 0;
 		public static final double kBumperWidth = 0;
-        public static final double kSafePathingTolerance = 0;
+        public static final double kSafePathingTolerance = 0; // TODO: set me pretty please
         public static final double kValidPositionTolerance = 0;
         public static final double kValidHeadingTolerance = 0;
 	}
