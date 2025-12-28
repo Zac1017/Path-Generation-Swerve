@@ -79,12 +79,15 @@ public class PathTo extends Command {
 
     @Override
     public void execute() {
-        if (!pathIsValid && elapsedTimer.get() > Constants.PathGeneration.kRetryPathingDelay) {
+        // path validation and handling
+        if (!pathIsValid && !forceValid && elapsedTimer.get() > Constants.PathGeneration.kRetryPathingDelay) {
             this.path = PathGeneration.generatePath(null, null, swerveDrive);
+            swerveDrive.setChassisSpeeds(new ChassisSpeeds(0,0,0));
             pathIsValid = this.path.getSecond().booleanValue() || forceValid;
             return;
         }
 
+        // Path completion behavior
         if (pathProgress >= 1.0) {
             followPath = false;
             swerveDrive.setChassisSpeeds(new ChassisSpeeds(0,0,0));
