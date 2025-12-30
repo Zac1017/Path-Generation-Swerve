@@ -91,21 +91,21 @@ public final class Constants {
 	}
 	public static class IDs {
 		// Swerve Drive
-		public static final int kFrontRightDrive = 1;
-		public static final int kFrontRightSteer = 2;
-		public static final int kFrontRightEncoder = 9;
+		public static final int kFrontRightDrive = 11;
+		public static final int kFrontRightSteer = 9;
+		public static final int kFrontRightEncoder = 3;
 
-		public static final int kFrontLeftDrive = 3;
-		public static final int kFrontLeftSteer = 4;
-		public static final int kFrontLeftEncoder = 10;
+		public static final int kFrontLeftDrive = 10;
+		public static final int kFrontLeftSteer = 6;
+		public static final int kFrontLeftEncoder = 1;
 		
-		public static final int kBackRightDrive = 5;
-		public static final int kBackRightSteer = 6;
-		public static final int kBackRightEncoder = 11;
+		public static final int kBackRightDrive = 8;
+		public static final int kBackRightSteer = 5;
+		public static final int kBackRightEncoder = 4;
 		
-		public static final int kBackLeftDrive = 7;
-		public static final int kBackLeftSteer = 8;
-		public static final int kBackLeftEncoder = 12;
+		public static final int kBackLeftDrive = 12;
+		public static final int kBackLeftSteer = 7;
+		public static final int kBackLeftEncoder = 2;
 	}
 
 	public static class Vision {
